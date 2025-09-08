@@ -1,0 +1,27 @@
+﻿@* Areas/Owner/Views/Category/Delete.cshtml *@
+@model BakeryShop.Models.Category
+
+@{
+    ViewData["Title"] = "Xóa danh mục - Bakery Shop";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <h2 class="mb-4"><i class="fas fa-trash-alt me-2"></i>Xóa danh mục</h2>
+
+    <div class="alert alert-warning">
+        Bạn có chắc chắn muốn xóa danh mục <strong>@Model.Name</strong> không?
+        @if (Model.Products.Any())
+        {
+            <p class="text-danger">Danh mục này hiện có @Model.Products.Count sản phẩm. Vui lòng xóa hoặc chuyển các sản phẩm trước khi xóa danh mục.</p>
+        }
+    </div>
+
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div class="mt-4">
+            <button type="submit" class="btn btn-danger" @(Model.Products.Any() ? "disabled" : "")>Xóa</button>
+            <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+        </div>
+    </form>
+</div>

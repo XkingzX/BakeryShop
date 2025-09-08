@@ -1,0 +1,377 @@
+﻿/* Định dạng tổng thể */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f9f9f9;
+    width: 100%
+}
+
+@media (max-width: 991.98px) {
+    .navbar-dark .navbar-nav .nav-link {
+        padding: 10px 0;
+    }
+}
+
+/* Thay đổi kiểu dáng cho tất cả các thẻ <a> */
+a {
+    color: inherit; /* Màu chữ kế thừa từ phần tử cha */
+    text-decoration: none; /* Loại bỏ gạch chân */
+}
+
+    a:hover,
+    a:active,
+    a:focus {
+        color: inherit;
+        text-decoration: none;
+    }
+
+/* Thay đổi kiểu dáng cho các thẻ <a> trong một phần tử cụ thể */
+
+/* Hero banner */
+.hero-banner {
+    width: 100%;
+    height: 100%; /* Điều chỉnh chiều cao nếu cần */
+    overflow: hidden;
+    position: relative;
+    margin: 0; /* Đảm bảo không có margin */
+    padding: 0; /* Đảm bảo không có padding */
+}
+
+.hero-content {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.hero-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hero-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: #333; /* Màu chữ */
+}
+
+    .hero-text h1 {
+        font-size: 3em;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+    }
+
+    .hero-text h2 {
+        font-size: 2em;
+        margin-bottom: 10px;
+    }
+
+    .hero-text h3 {
+        font-size: 1.5em;
+        margin-bottom: 20px;
+    }
+
+.hero-details p {
+    font-size: 1em;
+    margin-bottom: 15px;
+}
+
+/* Danh sách danh mục */
+.category-list {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+    .category-list a {
+        padding: 10px 15px;
+        background: #ff7043;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+    }
+
+        .category-list a:hover {
+            background: #d84315;
+        }
+
+
+/* Các CSS khác cho .product-list và .product-item */
+/* Danh sách sản phẩm */
+.product-grid {
+    display: grid;
+    gap: 20px;
+    padding: 20px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.product-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 550px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    text-align: center;
+    min-height: 50px;
+    overflow: hidden;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    background: #fff;
+}
+
+    .product-item:hover {
+        transform: scale(1.05);
+    }
+
+.product-title {
+    min-height: 50px; /* Cố định chiều cao để các tiêu đề bằng nhau */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: bold;
+    color: red;
+}
+
+.product-price {
+    font-size: 1.1em;
+    color: #333;
+    margin: 10px 0;
+}
+
+
+.product-item img {
+    width: 100%;
+    max-height: 100%;
+    object-fit: cover;
+    cursor: pointer;
+}
+
+.product-item h3 {
+    color: #d84315;
+}
+
+.product-card {
+    position: relative;
+    width: 200px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    background: #fff;
+}
+
+
+.add-to-cart {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 12px 24px;
+    background: linear-gradient(to right, #FF8C00, #FFA500);
+    color: white;
+    text-decoration: none;
+    border-radius: 50px;
+    border: none;
+    font-weight: bold;
+    font-size: 0.95rem;
+    box-shadow: 0 3px 10px rgba(255, 140, 0, 0.3);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    width: 100%;
+    max-width: 220px;
+    position: relative;
+    overflow: hidden;
+}
+
+    .add-to-cart:hover {
+        background: linear-gradient(to right, #FFA500, #FF8C00);
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(255, 140, 0, 0.4);
+    }
+
+    .add-to-cart:active {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(255, 140, 0, 0.3);
+    }
+
+    .add-to-cart::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient( to right, transparent, rgba(255, 255, 255, 0.2), transparent );
+        transition: left 0.7s ease;
+    }
+
+    .add-to-cart:hover::before {
+        left: 100%;
+    }
+
+/* Chi tiết sản phẩm */
+.product-details {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 20px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+    .product-details img {
+        width: 100%;
+        max-height: 300px;
+        object-fit: cover;
+    }
+/*.quantity-control {
+    display: flex;
+    align-items: center;
+    max-width: 150px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+    .quantity-control button {
+        width: 50px;
+        height: 40px;
+        background-color: #f5f5f5;
+        border: none;
+        color: #333;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .quantity-control button:hover {
+            background-color: #e0e0e0;
+        }
+
+        .quantity-control button:active {
+            background-color: #d0d0d0;
+            transform: scale(0.95);
+        }
+
+    .quantity-control input {
+        width: 60px;
+        height: 40px;
+        border: none;
+        border-left: 1px solid #e0e0e0;
+        border-right: 1px solid #e0e0e0;
+        text-align: center;
+        font-size: 16px;
+        font-weight: bold;
+        color: #333;
+        background-color: white;
+    }*/
+
+/* Danh mục bánh */
+.category-container {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 20px;
+}
+
+.category-item {
+    text-align: center;
+    width: 120px;
+}
+
+    .category-item img {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 3px solid #ff7043;
+        transition: transform 0.3s ease;
+    }
+
+        .category-item img:hover {
+            transform: scale(1.1);
+        }
+
+    .category-item p {
+        margin-top: 10px;
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+.filter-categories {
+    border: 1px solid #ddd;
+    padding: 10px;
+    margin-bottom: 20px;
+}
+
+    .filter-categories ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .filter-categories li {
+        margin-bottom: 5px;
+    }
+
+    .filter-categories a {
+        text-decoration: none;
+        color: #333;
+    }
+
+.form-container {
+    max-width: 400px;
+    margin: 0 auto;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    background-color: #fff;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+    .form-container h1 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+    }
+
+.text-danger {
+    color: #dc3545;
+}
+
+p {
+    text-align: center;
+    margin-top: 20px;
+}
+
+/* Các CSS khác cho .product-list và .product-item */

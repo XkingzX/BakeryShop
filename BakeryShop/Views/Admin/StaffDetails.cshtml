@@ -1,0 +1,219 @@
+﻿@model BakeryShop.ViewModels.StaffViewModel
+
+@{
+    ViewData["Title"] = "Chi tiết nhân viên";
+}
+
+<style>
+    .staff-detail-container {
+        max-width: 800px;
+        margin: 20px auto;
+        padding: 20px;
+        background-color: #f9f9f9;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .staff-detail-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .detail-section {
+        margin-bottom: 30px;
+        padding: 20px;
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05);
+    }
+
+    .detail-row {
+        display: flex;
+        margin-bottom: 15px;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 15px;
+    }
+
+    .detail-label {
+        flex-basis: 30%;
+        font-weight: bold;
+    }
+
+    .detail-value {
+        flex-basis: 70%;
+    }
+
+    .btn-bakery {
+        background-color: #e57373;
+        color: white;
+        border: none;
+    }
+
+        .btn-bakery:hover {
+            background-color: #c75b5b;
+            color: white;
+        }
+
+    .btn-outline-bakery {
+        color: #e57373;
+        border-color: #e57373;
+    }
+
+        .btn-outline-bakery:hover {
+            background-color: #e57373;
+            color: white;
+        }
+</style>
+
+<div class="staff-detail-container">
+    <div class="staff-detail-header">
+        <h2>@ViewData["Title"]</h2>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="detail-section">
+        <h4 class="mb-3">Thông tin cá nhân</h4>
+
+        <div class="detail-row">
+            <div class="detail-label">Họ và tên:</div>
+            <div class="detail-value">@(Model.FullName ?? "Chưa cập nhật")</div>
+        </div>
+
+        <div class="detail-row">
+            <div class="detail-label">Email:</div>
+            <div class="detail-value">
+                @Model.Email
+                @if (Model.IsEmailConfirmed)
+                {
+                    <span class="badge bg-success ms-2">Đã xác minh</span>
+                }
+                else
+                {
+                    <span class="badge bg-warning ms-2">Chưa xác minh</span>
+                }
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div class="detail-label">Số điện thoại:</div>
+            <div class="detail-value">@(Model.PhoneNumber ?? "Chưa cập nhật")</div>
+        </div>
+
+        <div class="detail-row">
+            <div class="detail-label">Địa chỉ:</div>
+            <div class="detail-value">@(Model.Address ?? "Chưa cập nhật")</div>
+        </div>
+    </div>
+
+    <div class="detail-section">
+        <h4 class="mb-3">Thông tin công việc</h4>
+
+        <div class="detail-row">
+            <div class="detail-label">Vai trò:</div>
+            <div class="detail-value">
+                @switch (Model.Role)
+                {
+                    case "Owner":
+                        <span class="badge bg-danger">Owner</span>
+                        break;
+                    case "Seller":
+                        <span class="badge bg-primary">Seller</span>
+                        break;
+                    case "Customer":
+                        <span class="badge bg-info">Customer</span>
+                        break;
+                    default:
+                        <span class="badge bg-secondary">Chưa xác định</span>
+                        break;
+                }
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div class="detail-label">Ngày vào làm:</div>
+            <div class="detail-value">@Model.CreatedDate.ToString("dd/MM/yyyy")</div>
+        </div>
+
+        <div class="detail-row">
+            <div class="detail-label">ID:</div>
+            <div class="detail-value">@Model.Id</div>
+        </div>
+    </div>
+
+    <div class="detail-section">
+        <h4 class="mb-3">Đặt lại mật khẩu</h4>
+        <form asp-action="ResetPassword" method="post">
+            <input type="hidden" name="userId" value="@Model.Id" />
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="input-group mb-3">
+                        <input type="password" name="newPassword" id="newPassword" class="form-control"
+                               placeholder="Nhập mật khẩu mới" required minlength="6" />
+                        <button type="button" class="btn btn-outline-secondary" onclick="togglePassword()">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <small class="text-muted">Mật khẩu tối thiểu 6 ký tự</small>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-warning w-100"
+                            onclick="return confirm('Bạn có chắc muốn đặt lại mật khẩu?')">
+                        <i class="fas fa-key"></i> Đặt lại mật khẩu
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="d-flex justify-content-between mt-4">
+        <a asp-action="Staff" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Quay lại
+        </a>
+        <div>
+            <a asp-action="EditStaff" asp-route-id="@Model.Id" class="btn btn-outline-primary me-2">
+                <i class="fas fa-edit"></i> Chỉnh sửa
+            </a>
+            <form asp-action="DeleteStaff" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa nhân viên này?');">
+                <input type="hidden" name="userId" value="@Model.Id" />
+                <button type="submit" class="btn btn-outline-danger" @(Model.Role == "Owner" ? "disabled" : "")>
+                    <i class="fas fa-trash"></i> Xóa nhân viên
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Auto-hide alerts after 5 seconds
+            setTimeout(function() {
+                $(".alert").alert('close');
+            }, 5000);
+        });
+
+        function togglePassword() {
+            const passwordInput = document.getElementById('newPassword');
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+            } else {
+                passwordInput.type = "password";
+            }
+        }
+    </script>
+}

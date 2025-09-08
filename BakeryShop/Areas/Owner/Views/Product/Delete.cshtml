@@ -1,0 +1,23 @@
+﻿@* Areas/Owner/Views/Product/Delete.cshtml *@
+@model BakeryShop.Models.Product
+
+@{
+    ViewData["Title"] = "Xóa sản phẩm - Mofu Mofu";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <h2 class="mb-4"><i class="fas fa-trash me-2"></i>Xóa sản phẩm</h2>
+
+    <div class="alert alert-warning">
+        <i class="fas fa-exclamation-triangle me-2"></i>Bạn có chắc chắn muốn xóa sản phẩm <strong>@Model.Name</strong>? Hành động này không thể hoàn tác.
+    </div>
+
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="Id" />
+        <div class="mt-4">
+            <button type="submit" class="btn btn-danger">Xóa</button>
+            <a asp-area="Owner" asp-controller="Product" asp-action="Index" class="btn btn-secondary">Quay lại</a>
+        </div>
+    </form>
+</div>

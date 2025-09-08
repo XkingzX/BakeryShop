@@ -1,0 +1,76 @@
+﻿@model IEnumerable<BakeryShop.Models.Voucher>
+@{
+    ViewData["Title"] = "Quản lý Voucher - Bakery Shop";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <h2 class="text-center mb-5"><i class="fas fa-ticket-alt me-2"></i>Quản lý Voucher</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <p><a asp-action="Create" class="btn btn-primary"><i class="fas fa-plus me-2"></i>Thêm Voucher</a></p>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Mô tả</th>
+                    <th>Loại</th>
+                    <th>Giá trị</th>
+                    <th>Trạng thái</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var voucher in Model)
+                {
+                    <tr>
+                        <td>@voucher.Code</td>
+                        <td>@voucher.Description</td>
+                        <td>@voucher.Type</td>
+                        <td>
+                            @if (voucher.Type == VoucherType.Discount)
+                            {
+                                @($"{voucher.DiscountPercentage}% (Tối đa {voucher.MaxDiscountValue?.ToString("N0") ?? "không giới hạn"}đ)")
+                            }
+                            else if (voucher.Type == VoucherType.FreeShipping)
+                            {
+                                @:Miễn phí vận chuyển
+                            }
+                        </td>
+                        <td>
+                            <form asp-action="ToggleStatus" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@voucher.Id" />
+                                <button type="submit" class="btn btn-sm @(voucher.IsActive ? "btn-success" : "btn-secondary")">
+                                    @(voucher.IsActive ? "Đang hoạt động" : "Đã tắt")
+                                </button>
+                            </form>
+                        </td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@voucher.Id" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i> Sửa</a>
+                            <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa voucher này?');">
+                                <input type="hidden" name="id" value="@voucher.Id" />
+                                <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i> Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

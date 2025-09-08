@@ -1,0 +1,737 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - Bakery Shop</title>
+    <!-- CSS Libraries -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Style.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Inline Styles for Navbar and Chatbox -->
+    <style>
+        :root {
+        --primary-color: #e57373; /* Màu hồng nhạt - Phù hợp với tiệm bánh */
+        --secondary-color: #5c4e3d; /* Màu nâu chocolate */
+        --light-color: #f9f5f0; /* Màu kem nhạt */
+        --dark-color: #2d2a26; /* Màu đen nhạt */
+        --font-heading: 'Playfair Display', serif;
+        --font-body: 'Poppins', sans-serif;
+        }
+
+        body {
+        font-family: var(--font-body);
+        background-color: var(--light-color);
+        color: var(--dark-color);
+        }
+
+        .bakery-navbar {
+        background-color: white;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        padding: 0.5rem 1rem;
+        transition: all 0.3s ease;
+        }
+
+        .bakery-navbar.scrolled {
+        padding: 0.3rem 1rem;
+        }
+
+        .navbar-brand {
+        font-family: var(--font-heading);
+        font-weight: 700;
+        font-size: 1.8rem;
+        color: var(--primary-color);
+        white-space: normal;
+        text-align: center;
+        word-break: break-all;
+        }
+
+        .nav-link {
+        font-weight: 500;
+        color: var(--dark-color);
+        margin: 0 0.5rem;
+        position: relative;
+        transition: color 0.3s ease;
+        }
+
+        .nav-link:hover {
+        color: var(--primary-color);
+        }
+
+        .nav-link.active {
+        color: var(--primary-color);
+        }
+
+        .nav-link:after {
+        content: '';
+        position: absolute;
+        width: 0;
+        height: 2px;
+        bottom: -5px;
+        left: 0;
+        background-color: var(--primary-color);
+        transition: width 0.3s ease;
+        }
+
+        .nav-link:hover:after, .nav-link.active:after {
+        width: 100%;
+        }
+
+        .auth-btn {
+        background-color: transparent;
+        border: 2px solid var(--primary-color);
+        color: var(--primary-color);
+        font-weight: 600;
+        border-radius: 50px;
+        padding: 0.3rem 1.2rem;
+        margin-left: 0.5rem;
+        transition: all 0.3s ease;
+        }
+
+        .auth-btn:hover {
+        background-color: var(--primary-color);
+        color: white;
+        }
+
+        .cart-btn {
+        position: relative;
+        background-color: transparent;
+        border: none;
+        font-size: 1.2rem;
+        color: var(--dark-color);
+        transition: all 0.3s ease;
+        }
+
+        .cart-btn:hover {
+        color: var(--primary-color);
+        }
+
+        .cart-count {
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        background-color: var(--primary-color);
+        color: white;
+        border-radius: 50%;
+        font-size: 0.7rem;
+        font-weight: 600;
+        width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        }
+
+        .dropdown-menu {
+        border: none;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        border-radius: 10px;
+        }
+
+        .dropdown-item {
+        font-weight: 500;
+        padding: 0.5rem 1.5rem;
+        transition: all 0.3s ease;
+        }
+
+        .dropdown-item:hover {
+        background-color: var(--light-color);
+        color: var(--primary-color);
+        }
+
+        .profile-img {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 10px;
+        }
+
+        /* Chatbox styles */
+        .chatbox {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        width: 350px;
+        height: 450px;
+        background-color: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        display: none;
+        flex-direction: column;
+        z-index: 1000;
+        overflow: hidden;
+        }
+
+        .chatbox-header {
+        background-color: var(--primary-color);
+        color: white;
+        padding: 12px 15px;
+        border-radius: 15px 15px 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 600;
+        }
+
+        .chatbox-body {
+        flex: 1;
+        padding: 15px;
+        overflow-y: auto;
+        background-color: #f5f5f5;
+        }
+
+        .chatbox-footer {
+        padding: 10px;
+        border-top: 1px solid #e5e5e5;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background-color: white;
+        }
+
+        .chatbox-footer input {
+        flex: 1;
+        padding: 8px 15px;
+        border: 1px solid #ddd;
+        border-radius: 20px;
+        outline: none;
+        font-size: 0.9rem;
+        }
+
+        .chatbox-footer button {
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 20px;
+        padding: 8px 15px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+        }
+
+        .chatbox-footer button:hover {
+        background-color: #d15f5f;
+        }
+
+        .chatbox-toggle {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        cursor: pointer;
+        z-index: 1000;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        transition: transform 0.3s ease;
+        }
+
+        .chatbox-toggle:hover {
+        transform: scale(1.1);
+        }
+
+        .chat-message {
+        margin-bottom: 15px;
+        display: flex;
+        flex-direction: column;
+        }
+
+        .chat-message.sent {
+        align-items: flex-end;
+        }
+
+        .chat-message.received {
+        align-items: flex-start;
+        }
+
+        .chat-message .message-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 5px;
+        }
+
+        .chat-message .sender {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--dark-color);
+        }
+
+        .chat-message .message {
+        max-width: 70%;
+        padding: 8px 12px;
+        border-radius: 15px;
+        line-height: 1.4;
+        position: relative;
+        }
+
+        .chat-message.sent .message {
+        background-color: var(--primary-color);
+        color: white;
+        border-bottom-right-radius: 5px;
+        }
+
+        .chat-message.received .message {
+        background-color: white;
+        color: var(--dark-color);
+        border-bottom-left-radius: 5px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .chat-message .replied-message {
+        background-color: rgba(0, 0, 0, 0.05);
+        padding: 5px;
+        border-radius: 5px;
+        margin-bottom: 5px;
+        font-size: 0.8rem;
+        color: #555;
+        }
+
+        .chat-message .timestamp {
+        font-size: 0.75rem;
+        color: #888;
+        margin-top: 5px;
+        }
+
+        .chat-message .sending-status {
+        color: #888;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg bakery-navbar sticky-top">
+        <div class="container">
+            <!-- Logo và tên thương hiệu -->
+            <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                <img src="/images/logo.png" alt="Bakery Shop" height="40">
+                Bakery Shop
+            </a>
+
+            <!-- Nút toggler cho mobile -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
+            aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Menu chính -->
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")"
+                        asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Product" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")"
+                        asp-area="" asp-controller="Product" asp-action="Index">Sản phẩm</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "About" ? "active" : "")"
+                        asp-area="" asp-controller="Home" asp-action="About">Giới thiệu</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Contact" ? "active" : "")"
+                        asp-area="" asp-controller="Home" asp-action="Contact">Liên hệ</a>
+                    </li>
+                </ul>
+                <!-- Thanh tìm kiếm -->
+                <form class="d-flex me-20" action="@Url.Action("Search", "Home")" method="get">
+                    <input class="form-control mr-sm-2" type="search" name="query" placeholder="Tìm kiếm" aria-label="Search" style="border-radius: 50px 0 0 50px;">
+                    <button class="btn btn-outline-secondary" type="submit" style="border-radius: 0 50px 50px 0;">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+
+                <!-- Giỏ hàng -->
+                <a class="btn cart-btn me-2" asp-area="" asp-controller="Cart" asp-action="Index">
+                    <i class="fas fa-shopping-cart"></i>
+                    @if (ViewBag.CartItemCount != null && ViewBag.CartItemCount > 0)
+                    {
+                        <span class="cart-count">@ViewBag.CartItemCount</span>
+                    }
+                </a>
+
+                <!-- Menu đăng nhập/đăng ký hoặc tài khoản người dùng -->
+                @if (User.Identity.IsAuthenticated)
+                {
+                    <div class="dropdown">
+                        <button class="btn dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span>@User.Identity.Name.Split('@')[0]</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li><a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Profile">Tài khoản</a></li>
+                            <li><a class="dropdown-item" asp-area="" asp-controller="Order" asp-action="Index">Lịch sử đơn hàng</a></li>
+                            @if (User.IsInRole("Owner"))
+                            {
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" asp-area="" asp-controller="Admin" asp-action="Chat">Quản lý tin nhắn</a></li>
+                                <li><a class="dropdown-item" href="/Order/AdminOrders">Quản lý đơn hàng</a></li>
+                                <li>
+                                    <a class="dropdown-item @(ViewContext.RouteData.Values.ContainsKey("area") && ViewContext.RouteData.Values["area"]?.ToString() == "Owner" ? "active" : "")"
+                                    asp-area="Owner" asp-controller="Home" asp-action="Index">Quản lý sản phẩm</a>
+                                </li>
+                                <li><a class="dropdown-item" asp-area="" asp-controller="Admin" asp-action="Staff">Quản lý nhân viên</a></li>
+                            }
+                            @if (User.IsInRole("Seller"))
+                            {
+                                <li><a class="dropdown-item" asp-area="" asp-controller="Admin" asp-action="Chat">Quản lý tin nhắn</a></li>
+                                <li><a class="dropdown-item" href="/Order/AdminOrders">Quản lý đơn hàng</a></li>
+                            }
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                    <button type="submit" class="dropdown-item">Đăng xuất</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <a class="btn auth-btn me-2" asp-area="" asp-controller="Account" asp-action="Login">Đăng nhập</a>
+                    <a class="btn auth-btn" asp-area="" asp-controller="Account" asp-action="Register">Đăng ký</a>
+                }
+            </div>
+        </div>
+    </nav>
+
+    <!-- Nội dung chính -->
+    <div class="container py-4">
+        <button class="btn btn-outline-secondary me-3 back-btn" onclick="history.back()">
+            <i class="fas fa-arrow-left me-2"></i>Quay trở lại
+        </button>
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- Chatbox -->
+    <button class="chatbox-toggle" id="chatboxToggle">
+        <i class="fas fa-comment"></i>
+    </button>
+    <div class="chatbox" id="chatbox">
+        <div class="chatbox-header">
+            <span>Chat với chúng tôi</span>
+            <button class="btn btn-sm btn-light" id="chatboxClose"><i class="fas fa-times"></i></button>
+        </div>
+        @if (User.Identity.IsAuthenticated)
+        {
+            <div class="chatbox-body" id="chatMessages">
+                <!-- Tin nhắn sẽ được thêm động -->
+            </div>
+            <div class="chatbox-footer">
+                <input type="text" id="chatInput" placeholder="Nhập tin nhắn..." />
+                <button id="sendButton">Gửi</button>
+            </div>
+        }
+        else
+        {
+            <div class="chatbox-body text-center p-4">
+                <p class="text-muted">Vui lòng <a href="@Url.Action("Login", "Account")" class="text-primary fw-bold">đăng nhập</a> hoặc <a href="@Url.Action("Register", "Account")" class="text-primary fw-bold">đăng ký</a> để trò chuyện với chúng tôi.</p>
+            </div>
+        }
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-top footer bg-dark text-white text-center py-3 mt-4">
+        <div class="container py-4">
+            <div class="row">
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h5 class="mb-3" style="font-family: var(--font-heading);">Bakery Shop</h5>
+                    <p>Chúng tôi cung cấp các loại bánh ngọt, bánh mì và bánh sinh nhật chất lượng cao với nguyên liệu tự nhiên.</p>
+                    <div class="social-icons mt-3">
+                        <a class="me-2 text-white" href="https://facebook.com"><i class="fab fa-facebook-f"></i></a>
+                        <a class="me-2 text-white" href="https://instagram.com"><i class="fab fa-instagram"></i></a>
+                        <a class="me-2 text-white" href="https://twitter.com"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h5 class="mb-3">Liên kết nhanh</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a class="text-white text-decoration-none" asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                        <li class="mb-2"><a class="text-white text-decoration-none" asp-area="" asp-controller="Product" asp-action="Index">Sản phẩm</a></li>
+                        <li class="mb-2"><a class="text-white text-decoration-none" asp-area="" asp-controller="Home" asp-action="About">Giới thiệu</a></li>
+                        <li class="mb-2"><a class="text-white text-decoration-none" asp-area="" asp-controller="Home" asp-action="Contact">Liên hệ</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="mb-3">Thông tin liên hệ</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2 text-white"><i class="fas fa-map-marker-alt me-2"></i> 123 Đường ABC, Quận XYZ, TP. HCM</li>
+                        <li class="mb-2 text-white"><i class="fas fa-phone me-2"></i> (028) 1234 5678</li>
+                        <li class="mb-2 text-white"><i class="fas fa-envelope me-2"></i> info@bakeryshop.com</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="bg-white">
+            <div class="text-center">
+                <p>© 2025 Bakery Shop - Made by HoangMinh and TienToi. <a class="text-white" asp-area="" asp-controller="Home" asp-action="Privacy">Chính sách bảo mật</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <!-- SignalR for Chatbox -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <!-- JavaScript cho hiệu ứng navbar và chatbox -->
+    <script>
+        // Hiệu ứng navbar khi cuộn
+        $(window).scroll(function () {
+            if ($(window).scrollTop() > 50) {
+                $('.bakery-navbar').addClass('scrolled');
+            } else {
+                $('.bakery-navbar').removeClass('scrolled');
+            }
+        });
+
+        // Hiệu ứng dropdown hover trên desktop
+        const $dropdown = $(".dropdown");
+        const $dropdownToggle = $(".dropdown-toggle");
+        const $dropdownMenu = $(".dropdown-menu");
+        const showClass = "show";
+
+        $(window).on("load resize", function () {
+            if (this.matchMedia("(min-width: 992px)").matches) {
+                $dropdown.hover(
+                    function () {
+                        const $this = $(this);
+                        $this.addClass(showClass);
+                        $this.find($dropdownToggle).attr("aria-expanded", "true");
+                        $this.find($dropdownMenu).addClass(showClass);
+                    },
+                    function () {
+                        const $this = $(this);
+                        $this.removeClass(showClass);
+                        $this.find($dropdownToggle).attr("aria-expanded", "false");
+                        $this.find($dropdownMenu).removeClass(showClass);
+                    }
+                );
+            } else {
+                $dropdown.off("mouseenter mouseleave");
+            }
+        });
+
+        // JavaScript cho chatbox
+        (function () {
+                    const chatbox = document.getElementById("chatbox");
+        const chatboxToggle = document.getElementById("chatboxToggle");
+        const chatboxClose = document.getElementById("chatboxClose");
+
+        chatboxToggle.addEventListener("click", () => {
+            chatbox.style.display = "flex";
+            chatboxToggle.style.display = "none";
+        @if (User.Identity.IsAuthenticated)
+        {
+            <text>loadMessages();</text>
+        }
+        });
+
+        chatboxClose.addEventListener("click", () => {
+            chatbox.style.display = "none";
+            chatboxToggle.style.display = "flex";
+        });
+
+        @if (User.Identity.IsAuthenticated)
+        {
+            <text>
+                    const chatInput = document.getElementById("chatInput");
+                    const chatMessages = document.getElementById("chatMessages");
+                    const sendButton = document.getElementById("sendButton");
+
+                    const currentUserId = '@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value';
+                    const currentUserName = '@User.Identity.Name?.Split("@")[0]';
+
+                    const clientConnection = new signalR.HubConnectionBuilder()
+                        .withUrl("/chatHub", { withCredentials: true })
+                        .withAutomaticReconnect()
+                        .configureLogging(signalR.LogLevel.Information)
+                        .build();
+
+                    async function loadMessages() {
+                        try {
+                            chatMessages.innerHTML = '<p class="text-center"><i class="fas fa-spinner fa-spin"></i> Đang tải tin nhắn...</p>';
+                            const response = await fetch('/api/chat/messages');
+                            if (!response.ok) throw new Error(`Không tải được tin nhắn: ${response.statusText}`);
+                            const messages = await response.json();
+                            chatMessages.innerHTML = '';
+                            if (messages.length === 0) {
+                                chatMessages.innerHTML = '<p class="text-center text-muted">Chưa có tin nhắn nào. Hãy gửi tin nhắn để được hỗ trợ.</p>';
+                                return;
+                            }
+
+                            const messagesById = {};
+                            messages.forEach(msg => messagesById[msg.id] = msg);
+                            messages.forEach(msg => displayMessage(msg.senderId, msg.senderName, msg.message, msg.timestamp, msg.replyToMessageId, messagesById));
+                        } catch (err) {
+                            console.error("Lỗi tải tin nhắn:", err);
+                            chatMessages.innerHTML = '<p class="text-center text-danger">Không thể tải tin nhắn. Vui lòng thử lại sau.</p>';
+                        }
+                    }
+
+                function displayMessages(messages) {
+                chatMessages.innerHTML = '';
+                if (messages.length === 0) {
+                    chatMessages.innerHTML = '<p class="text-center text-muted">Không có tin nhắn nào</p>';
+                    return;
+                }
+
+                const messagesById = {};
+                messages.forEach(msg => messagesById[msg.id] = msg);
+
+                messages.forEach(msg => {
+                    const isAdmin = msg.senderId !== currentUserId;
+                    const msgDiv = document.createElement('div');
+                    msgDiv.className = `message ${isAdmin ? 'admin-message' : 'user-message'}`;
+                    msgDiv.setAttribute('data-message-id', msg.id);
+
+                    const status = msg.isRead ? "(Đã đọc)" : "(Đã gửi)";
+                    let replyHtml = '';
+                    if (msg.replyToMessageId && messagesById[msg.replyToMessageId]) {
+                        const replyToMsg = messagesById[msg.replyToMessageId];
+                        replyHtml = `
+                            <div class="replied-message">
+                                <small><i class="fas fa-reply"></i> <em>Trả lời ${replyToMsg.senderName}:</em> ${replyToMsg.message.substring(0, 50)}${replyToMsg.message.length > 50 ? '...' : ''}</small>
+                            </div>
+                        `;
+                    }
+
+                    msgDiv.innerHTML = `
+                        <div class="message-content">
+                            <div class="message-header">
+                                <strong>${msg.senderName}</strong>
+                                <span class="message-time">${msg.timestamp} ${status}</span>
+                            </div>
+                            ${replyHtml}
+                            <div class="message-body">${msg.message}</div>
+                            <div class="message-actions">
+                                <button class="btn btn-sm text-primary reply-btn" data-message-id="${msg.id}">
+                                    <i class="fas fa-reply"></i> Trả lời
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    chatMessages.appendChild(msgDiv);
+                });
+
+                document.querySelectorAll('.reply-btn').forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        const messageId = parseInt(this.getAttribute('data-message-id'));
+                        messageInput.setAttribute('data-reply-to', messageId);
+                        messageInput.focus();
+                    });
+                });
+
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+                    function sendMessage() {
+                        const message = chatInput.value.trim();
+                        if (!message) return;
+
+                        if (clientConnection.state !== signalR.HubConnectionState.Connected) {
+                            clientConnection.start()
+                                .then(() => sendMessageToServer(message))
+                                .catch(err => {
+                                    console.error("Không thể kết nối lại:", err);
+                                    toastr.error("Không thể kết nối đến server. Vui lòng thử lại sau.", "Lỗi");
+                                });
+                            return;
+                        }
+                        sendMessageToServer(message);
+                    }
+
+                    function sendMessageToServer(message) {
+                        const tempId = `temp-${Date.now()}`;
+                        const msgDiv = document.createElement("div");
+                        msgDiv.classList.add("chat-message", "sent");
+                        msgDiv.id = tempId;
+                        const timestamp = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                        msgDiv.innerHTML = `
+                            <div class="message-header">
+                                <div class="sender">${currentUserName}</div>
+                            </div>
+                            <div class="message">${message}</div>
+                            <div class="timestamp">${timestamp} <span class="sending-status">(Đang gửi...)</span></div>
+                        `;
+                        chatMessages.appendChild(msgDiv);
+                        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+                        chatInput.value = "";
+
+                        const timeout = setTimeout(() => {
+                            const statusSpan = document.querySelector(`#${tempId} .sending-status`);
+                            if (statusSpan) {
+                                statusSpan.textContent = "(Gửi thất bại - timeout)";
+                                statusSpan.style.color = "red";
+                                toastr.error("Hết thời gian chờ phản hồi từ server.", "Lỗi");
+                            }
+                        }, 5000);
+
+                        clientConnection.invoke("SendMessage", message)
+                            .then(() => {
+                                clearTimeout(timeout);
+                                loadMessages();
+                            })
+                            .catch(err => {
+                                clearTimeout(timeout);
+                                console.error("Gửi thất bại:", err);
+                                const statusSpan = document.querySelector(`#${tempId} .sending-status`);
+                                if (statusSpan) {
+                                    statusSpan.textContent = "(Gửi thất bại)";
+                                    statusSpan.style.color = "red";
+                                }
+                                toastr.error("Không thể gửi tin nhắn. Vui lòng thử lại.", "Lỗi");
+                            });
+                    }
+
+                    chatInput.addEventListener("keypress", (e) => {
+                        if (e.key === "Enter") sendMessage();
+                    });
+                    sendButton.addEventListener("click", sendMessage);
+
+                    clientConnection.start()
+                        .then(() => {
+                            console.log("SignalR Connected");
+                        })
+                        .catch(err => {
+                            console.error("Lỗi kết nối SignalR:", err);
+                            chatMessages.innerHTML = '<p class="text-center text-danger">Không thể kết nối đến server chat. Vui lòng thử lại sau.</p>';
+                            toastr.error("Không thể kết nối đến server chat.", "Lỗi");
+                        });
+            </text>
+        }
+
+        })();
+    </script>
+
+    <!-- Validation scripts -->
+    <environment include="Development">
+        <script src="~/lib/jquery-validation/dist/jquery.validate.js"></script>
+        <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js"></script>
+    </environment>
+    <environment exclude="Development">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.3/jquery.validate.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+    </environment>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

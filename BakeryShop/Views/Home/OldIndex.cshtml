@@ -1,0 +1,120 @@
+﻿<!-- Views/Home/Index.cshtml -->
+@model BakeryShop.Models.HomeViewModel
+@{
+    ViewData["Title"] = "Trang chủ";
+    var categories = ViewBag.Categories as List<BakeryShop.Models.Category>;
+}
+<head>
+    <link rel="stylesheet" href="~/css/styles.css" />
+</head>
+<div class="hero-banner">
+    <div class="hero-content">
+        <img src="/images/Thiet-ke-chua-co-ten-1900x800.png" alt="Hero Banner Image" class="hero-image">
+    </div>
+</div>
+
+<h2 style="text-align:center;font-weight:bold;color:orange;margin-top:50pt">Danh mục bánh</h2>
+<div class="category-container">
+    @foreach (var category in Model.Categories)
+    {
+        <div class="category-item">
+            <a href="@Url.Action("ProductsByCategory", "Category", new { id = category.Id })">
+                <img src="@category.ImageUrl" alt="@category.Name">
+                <p>@category.Name</p>
+            </a>
+        </div>
+    }
+</div>
+
+<h2 style="margin-top:50pt;font-weight:bold;color:orange">Sản phẩm nổi bật</h2>
+<div class="product-grid">
+    @foreach (var product in Model.FeaturedProducts)
+    {
+        <div class="product-item">
+            <a href="/Product/Details/@product.Id" class="product-link">
+                <img src="@product.ImageUrl" alt="@product.Name" class="product-image">
+                <div class="product-title fixed-height">@product.Name</div>
+                <p>@product.Price.ToString("N0") VND</p>
+            </a>
+            <form asp-controller="Cart" asp-action="AddToCart" method="post">
+                <input type="hidden" name="productId" value="@product.Id" />
+                <input type="hidden" name="productName" value="@product.Name" />
+                <input type="hidden" name="quantity" id="hiddenquantity" value="1" />
+                <input type="hidden" name="imageUrl" value="@product.ImageUrl" />
+                <input type="hidden" name="price" value="@product.Price" />
+                <button type="submit" class="add-to-cart">Thêm vào giỏ hàng</button>
+            </form>
+        </div>
+    }
+</div>
+
+<h2 style="margin-top:50pt;font-weight:bold;color:orange">Sản phẩm mới</h2>
+<div class="product-grid">
+    @foreach (var product in Model.LatestProducts)
+    {
+        <div class="product-item">
+            <a href="/Product/Details/@product.Id" class="product-link">
+                <img src="@product.ImageUrl" alt="@product.Name" class="product-image">
+                <div class="product-title fixed-height">@product.Name</div>
+                <p>@product.Price.ToString("N0") VND</p>
+            </a>
+            <form asp-controller="Cart" asp-action="AddToCart" method="post">
+                <input type="hidden" name="productId" value="@product.Id" />
+                <input type="hidden" name="productName" value="@product.Name" />
+                <input type="hidden" name="quantity" id="hiddenquantity" value="1" />
+                <input type="hidden" name="imageUrl" value="@product.ImageUrl" />
+                <input type="hidden" name="price" value="@product.Price" />
+                <button type="submit" class="add-to-cart">Thêm vào giỏ hàng</button>
+            </form>
+        </div>
+    }
+</div>
+<style>
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-gap: 60px;
+    }
+
+    .product-item {
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+    }
+
+    .product-link {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-decoration: none; /* Loại bỏ gạch chân */
+        color: inherit; /* Giữ nguyên màu sắc */
+        height: 100%;
+    }
+
+    .product-image {
+        width: 100%;
+        height: 400px; /* Điều chỉnh chiều cao nếu cần */
+        object-fit: cover;
+    }
+
+    .fixed-height {
+        height: 50px; /* Điều chỉnh chiều cao nếu cần */
+        overflow: hidden;
+    }
+
+    .add-to-cart {
+        display: inline-block;
+        margin-top: 10px;
+        padding: 10px 20px;
+        background-color: orange;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+    }
+
+        .add-to-cart:hover {
+            background-color: darkorange;
+        }
+</style>

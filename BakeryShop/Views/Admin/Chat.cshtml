@@ -1,0 +1,425 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using BakeryShop.Models
+@using BakeryShop.Data
+@inject UserManager<ApplicationUser> UserManager
+@inject AppDbContext DbContext
+@{
+    ViewData["Title"] = "Quản lý tin nhắn";
+
+    // Lấy danh sách tất cả user có vai trò Customer
+    var customers = await UserManager.GetUsersInRoleAsync("Customer");
+    var userSessions = DbContext.ChatMessages
+        .GroupBy(m => m.SessionId)
+        .Select(g => new
+        {
+            SessionId = g.Key,
+            LastMessageTime = g.Max(m => m.Timestamp),
+            UnreadCount = g.Count(m => !m.IsRead),
+            SenderId = g.OrderByDescending(m => m.Timestamp).First().SenderId
+        })
+        .ToList();
+
+    // Kết hợp danh sách user với session để hiển thị tất cả customer
+    var allUsers = customers.Select(u => new
+    {
+        SessionId = u.SessionId,
+        LastMessageTime = userSessions.FirstOrDefault(s => s.SessionId == u.SessionId)?.LastMessageTime ?? DateTime.MinValue,
+        UnreadCount = userSessions.FirstOrDefault(s => s.SessionId == u.SessionId)?.UnreadCount ?? 0,
+        SenderId = u.Id.ToString()
+    }).OrderByDescending(u => u.LastMessageTime).ToList();
+}
+
+<h2>Quản lý tin nhắn</h2>
+
+<div class="row mt-4">
+    <!-- User list sidebar -->
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Người dùng</h5>
+            </div>
+            <div class="list-group user-list">
+                @foreach (var user in allUsers)
+                {
+                    var appUser = await UserManager.FindByIdAsync(user.SenderId);
+                    var userName = appUser?.FullName ?? appUser?.UserName ?? "Unknown User";
+                    <a href="#" class="list-group-item list-group-item-action user-item d-flex justify-content-between align-items-center"
+                       data-session-id="@user.SessionId" data-user-id="@user.SenderId">
+                        <div>
+                            <strong>@userName</strong>
+                            <div class="text-muted small">
+                                @(user.LastMessageTime == DateTime.MinValue ? "Chưa nhắn tin" : user.LastMessageTime.ToString("dd/MM/yyyy HH:mm"))
+                            </div>
+                        </div>
+                        @if (user.UnreadCount > 0)
+                        {
+                            <span class="badge bg-danger rounded-pill">@user.UnreadCount</span>
+                        }
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat area -->
+    <div class="col-md-9">
+        <div class="card">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0" id="currentChatUser">Chọn người dùng để xem tin nhắn</h5>
+                <button class="btn btn-sm btn-light mark-read-btn" style="display:none;">Đánh dấu đã đọc</button>
+            </div>
+            <div class="card-body chat-messages-container">
+                <div id="chatMessages" class="chat-messages">
+                    <p class="text-center text-muted">Chọn một người dùng từ danh sách bên trái để xem tin nhắn</p>
+                </div>
+            </div>
+            <div class="card-footer">
+                <div class="input-group">
+                    <input type="text" id="messageInput" class="form-control" placeholder="Nhập tin nhắn..." disabled>
+                    <button class="btn btn-primary" id="sendButton" disabled>Gửi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .user-list {
+        max-height: 500px;
+        overflow-y: auto;
+    }
+
+    .user-item.active {
+        background-color: #e9ecef;
+        border-left: 3px solid #0d6efd;
+    }
+
+    .chat-messages-container {
+        height: 400px;
+        padding: 0;
+    }
+
+    .chat-messages {
+        height: 100%;
+        overflow-y: auto;
+        padding: 15px;
+    }
+
+    .message {
+        margin-bottom: 15px;
+        max-width: 80%;
+        clear: both;
+    }
+
+    .message-content {
+        padding: 10px;
+        border-radius: 10px;
+    }
+
+    .user-message {
+        float: left;
+    }
+
+    .admin-message {
+        float: right;
+    }
+
+    .user-message .message-content {
+        background-color: #f1f0f0;
+    }
+
+    .admin-message .message-content {
+        background-color: #d4edda;
+    }
+
+    .message-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 5px;
+    }
+
+    .message-time {
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+
+    .message-body {
+        word-break: break-word;
+    }
+
+    .replied-message {
+        background-color: rgba(0, 0, 0, 0.05);
+        padding: 5px;
+        border-radius: 5px;
+        margin-bottom: 5px;
+        font-size: 0.9rem;
+        color: #555;
+    }
+
+    .message-actions {
+        margin-top: 5px;
+    }
+
+    .reply-btn {
+        padding: 2px 5px;
+        font-size: 0.8rem;
+    }
+
+    .reply-indicator {
+        margin-bottom: 10px;
+        font-size: 0.9rem;
+    }
+</style>
+
+<script>
+        document.addEventListener('DOMContentLoaded', function () {
+        const adminConnection = new signalR.HubConnectionBuilder()
+            .withUrl("/chatHub", { withCredentials: true })
+            .withAutomaticReconnect()
+            .build();
+
+        const messageInput = document.getElementById("messageInput");
+        const sendButton = document.getElementById("sendButton");
+        const chatMessages = document.getElementById("chatMessages");
+        const currentChatUser = document.getElementById("currentChatUser");
+        const markReadBtn = document.querySelector(".mark-read-btn");
+
+        let currentUserId = null;
+        let currentSessionId = null;
+
+        document.querySelectorAll('.user-item').forEach(item => {
+            item.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelectorAll('.user-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+
+                const sessionId = this.getAttribute('data-session-id');
+                const userId = this.getAttribute('data-user-id');
+
+                if (!userId) {
+                    alert("User không hợp lệ");
+                    return;
+                }
+
+                currentSessionId = sessionId;
+                currentUserId = userId;
+
+                const userName = this.querySelector('strong').textContent;
+                currentChatUser.textContent = `Chat với ${userName}`;
+                messageInput.disabled = false;
+                sendButton.disabled = false;
+                markReadBtn.style.display = 'block';
+
+                loadMessages();
+            });
+        });
+
+        async function loadMessages() {
+            try {
+                chatMessages.innerHTML = '<p class="text-center"><i class="fas fa-spinner fa-spin"></i> Đang tải tin nhắn...</p>';
+
+                let url = '/api/chat/messages?';
+                // Ưu tiên sử dụng sessionId nếu có
+                if (currentSessionId) {
+                    url += `sessionId=${encodeURIComponent(currentSessionId)}`;
+                } else if (currentUserId) {
+                    url += `userId=${encodeURIComponent(currentUserId)}`;
+                } else {
+                    throw new Error('Không có thông tin phiên hoặc người dùng');
+                }
+
+                console.log(`Gọi API: ${url}`);
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Lỗi máy chủ: ${response.status} - ${errorText}`);
+                }
+
+                const messages = await response.json();
+                displayMessages(messages);
+            } catch (err) {
+                console.error("Lỗi tải tin nhắn:", err);
+                chatMessages.innerHTML = `<p class="text-center text-danger">Không thể tải tin nhắn. ${err.message}</p>`;
+            }
+        }
+
+        function displayMessages(messages) {
+            chatMessages.innerHTML = '';
+            if (!messages || messages.length === 0) {
+                chatMessages.innerHTML = '<p class="text-center text-muted">Không có tin nhắn nào</p>';
+                return;
+            }
+
+            const messagesById = {};
+            messages.forEach(msg => messagesById[msg.id] = msg);
+
+            messages.forEach(msg => {
+                // Admin là người khác với user hiện tại đang chọn
+                const isAdmin = msg.senderId.toString() !== currentUserId;
+
+                const msgDiv = document.createElement('div');
+                msgDiv.className = `message ${isAdmin ? 'admin-message' : 'user-message'}`;
+                msgDiv.setAttribute('data-message-id', msg.id);
+
+                const date = new Date(msg.timestamp);
+                const formattedDate = `${date.toLocaleDateString('vi-VN')} ${date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}`;
+
+                let replyHtml = '';
+                if (msg.replyToMessageId && messagesById[msg.replyToMessageId]) {
+                    const replyToMsg = messagesById[msg.replyToMessageId];
+                    replyHtml = `
+                        <div class="replied-message">
+                            <small><i class="fas fa-reply"></i> <em>Trả lời ${replyToMsg.senderName}:</em> ${replyToMsg.message.substring(0, 50)}${replyToMsg.message.length > 50 ? '...' : ''}</small>
+                        </div>
+                    `;
+                }
+
+                msgDiv.innerHTML = `
+                    <div class="message-content">
+                        <div class="message-header">
+                            <strong>${msg.senderName}</strong>
+                            <span class="message-time">${formattedDate}</span>
+                        </div>
+                        ${replyHtml}
+                        <div class="message-body">${msg.message}</div>
+                        <div class="message-actions">
+                            <button class="btn btn-sm text-primary reply-btn" data-message-id="${msg.id}">
+                                <i class="fas fa-reply"></i> Trả lời
+                            </button>
+                        </div>
+                    </div>
+                `;
+                chatMessages.appendChild(msgDiv);
+            });
+
+            document.querySelectorAll('.reply-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const messageId = parseInt(this.getAttribute('data-message-id'));
+                    const message = messagesById[messageId];
+
+                    messageInput.setAttribute('data-reply-to', messageId);
+                    messageInput.placeholder = `Trả lời "${message.message.substring(0, 30)}${message.message.length > 30 ? '...' : ''}"`;
+                    messageInput.focus();
+
+                    document.getElementById('replyIndicator')?.remove();
+                    const indicator = document.createElement('div');
+                    indicator.id = 'replyIndicator';
+                    indicator.className = 'reply-indicator alert alert-info py-1';
+                    indicator.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small><i class="fas fa-reply"></i> Đang trả lời: ${message.message.substring(0, 30)}${message.message.length > 30 ? '...' : ''}</small>
+                            <button class="btn btn-sm py-0 px-1" id="cancelReply"><i class="fas fa-times"></i></button>
+                        </div>
+                    `;
+                    const inputGroup = messageInput.closest('.input-group');
+                    inputGroup.parentElement.insertBefore(indicator, inputGroup);
+
+                    document.getElementById('cancelReply').addEventListener('click', function () {
+                        messageInput.removeAttribute('data-reply-to');
+                        messageInput.placeholder = 'Nhập tin nhắn...';
+                        indicator.remove();
+                    });
+                });
+            });
+
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message || !currentUserId) return;
+
+            const replyToMessageId = messageInput.hasAttribute('data-reply-to') ? parseInt(messageInput.getAttribute('data-reply-to')) : null;
+            if (replyToMessageId) {
+                document.getElementById('replyIndicator')?.remove();
+                messageInput.removeAttribute('data-reply-to');
+                messageInput.placeholder = 'Nhập tin nhắn...';
+            }
+
+            // Sử dụng API để gửi tin nhắn trả lời thay vì SignalR
+            fetch('/api/chat/admin/reply', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    userId: currentUserId,
+                    message: message,
+                    replyToMessageId: replyToMessageId
+                })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Lỗi gửi tin nhắn');
+                }
+                messageInput.value = '';
+                loadMessages();
+            })
+            .catch(err => {
+                console.error("Lỗi gửi tin nhắn:", err);
+                alert("Không thể gửi tin nhắn: " + err.message);
+            });
+        }
+
+        markReadBtn.addEventListener('click', async function () {
+            if (!currentSessionId) return;
+            try {
+                const response = await fetch(`/api/chat/markread?sessionId=${encodeURIComponent(currentSessionId)}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const activeUser = document.querySelector('.user-item.active');
+                    const badge = activeUser?.querySelector('.badge');
+                    if (badge) badge.remove();
+                } else {
+                    console.error("Lỗi đánh dấu đã đọc:", await response.text());
+                }
+            } catch (err) {
+                console.error("Lỗi đánh dấu đã đọc:", err);
+            }
+        });
+
+        sendButton.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        adminConnection.on("ReceiveMessage", function (timestamp, senderName, message, senderId, messageId, replyToMessageId) {
+            if (currentUserId === senderId) {
+                loadMessages();
+            }
+        });
+
+        adminConnection.on("NewMessageNotification", function (userId, userName, sessionId) {
+            // Tìm user trong danh sách
+            const userItem = document.querySelector(`.user-item[data-user-id="${userId}"]`);
+            if (userItem) {
+                let badge = userItem.querySelector('.badge');
+                if (badge) {
+                    badge.textContent = parseInt(badge.textContent) + 1;
+                } else {
+                    badge = document.createElement('span');
+                    badge.className = 'badge bg-danger rounded-pill';
+                    badge.textContent = '1';
+                    userItem.appendChild(badge);
+                }
+                // Đưa user lên đầu danh sách
+                const userList = document.querySelector('.user-list');
+                userList.insertBefore(userItem, userList.firstChild);
+            }
+        });
+
+        adminConnection.start()
+            .then(() => {
+                console.log("SignalR Connected");
+                return adminConnection.invoke("JoinChat");
+            })
+            .catch(err => console.error("SignalR Connection Error:", err));
+    });
+
+</script>

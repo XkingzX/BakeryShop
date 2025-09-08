@@ -1,0 +1,196 @@
+﻿@model BakeryShop.ViewModels.CartViewModel
+
+@{
+    ViewData["Title"] = "Giỏ hàng - Mofu Mofu";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="cart-container">
+        <div class="cart-header">
+            <h2 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>Giỏ hàng của bạn</h2>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (ViewBag.Message != null)
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                <p class="lead">@ViewBag.Message</p>
+                <a href="/Product" class="btn btn-primary">Tiếp tục mua sắm</a>
+            </div>
+        }
+        else
+        {
+            <div class="row">
+                <div class="col-lg-8">
+                    @foreach (var item in Model.Items)
+                    {
+                        <div class="cart-item">
+                            <div class="row align-items-center">
+                                <div class="col-md-2">
+                                    <img src="@item.ImageUrl" alt="@item.Product.Name" class="product-image" />
+                                </div>
+                                <div class="col-md-4">
+                                    <h5 class="mb-1">@item.Product.Name</h5>
+                                    <p class="text-muted mb-0">@item.Product.Price.ToString("N0")đ</p>
+                                </div>
+                                <div class="col-md-3">
+                                    <form asp-action="UpdateQuantity" method="post">
+                                        <input type="hidden" name="productId" value="@item.ProductId" />
+                                        <div class="quantity-control d-flex align-items-center justify-content-between">
+                                            <button type="submit" name="quantity" value="@(item.Quantity - 1)"
+                                                    class="btn btn-outline-secondary quantity-btn">
+                                                <i class="fas fa-minus"></i>
+                                            </button>
+                                            <input type="text" value="@item.Quantity" class="quantity-input" readonly />
+                                            <button type="submit" name="quantity" value="@(item.Quantity + 1)"
+                                                    class="btn btn-outline-secondary quantity-btn">
+                                                <i class="fas fa-plus"></i>
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="col-md-2">
+                                    <p class="fw-bold mb-0">@((item.Product.Price * item.Quantity).ToString("N0"))đ</p>
+                                </div>
+                                <div class="col-md-1">
+                                    <form asp-action="RemoveFromCart" method="post">
+                                        <input type="hidden" name="productId" value="@item.ProductId" />
+                                        <button type="submit" class="btn btn-outline-danger remove-btn">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="cart-summary">
+                        <h4 class="mb-4">Tổng đơn hàng</h4>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Tạm tính</span>
+                            <span class="fw-bold">@ViewBag.Subtotal.ToString("N0")đ</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Phí vận chuyển</span>
+                            <span class="fw-bold">@ViewBag.ShippingFee.ToString("N0")đ</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Khuyến mãi</span>
+                            <span class="text-success">---@ViewBag.Discount.ToString("N0")đ</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="fw-bold">Tổng cộng</span>
+                            <span class="fw-bold fs-5">@ViewBag.TotalAmount.ToString("N0")đ</span>
+                        </div>
+                        <a asp-action="Checkout" class="btn btn-primary w-100 checkout-btn">
+                            <i class="fas fa-lock me-2"></i>Thanh toán
+                        </a>
+                        <a href="/Product" class="btn btn-outline-secondary w-100 mt-3">
+                            <i class="fas fa-arrow-left me-2"></i>Tiếp tục mua sắm
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .cart-container {
+        background-color: #fff;
+        border-radius: 10px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        padding: 2rem;
+    }
+
+    .cart-header {
+        border-bottom: 2px solid #f0f0f0;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+    }
+
+    .cart-item {
+        background-color: #fff;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        padding: 1rem;
+        transition: all 0.3s ease;
+    }
+
+        .cart-item:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+    .product-image {
+        border-radius: 8px;
+        object-fit: cover;
+        width: 120px;
+        height: 120px;
+    }
+
+    .quantity-control {
+        background-color: #f8f9fa;
+        border-radius: 25px;
+        padding: 5px;
+    }
+
+    .quantity-btn {
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .quantity-input {
+        width: 40px;
+        border: none;
+        background: transparent;
+        text-align: center;
+    }
+
+    .remove-btn {
+        border-radius: 20px;
+        padding: 5px 15px;
+    }
+
+    .cart-summary {
+        background-color: #f8f9fa;
+        border-radius: 10px;
+        padding: 1.5rem;
+    }
+
+    .checkout-btn {
+        border-radius: 25px;
+        padding: 10px 30px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .alert {
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+    }
+</style>

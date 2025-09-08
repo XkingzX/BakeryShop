@@ -1,0 +1,110 @@
+﻿@* Views/Home/About.cshtml *@
+@{
+    ViewData["Title"] = "Giới thiệu - Mofu Mofu";
+}
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Giới thiệu về Mofu Mofu</h2>
+    <p class="text-center mb-5">Chào mừng bạn đến với Mofu Mofu - nơi mang đến những chiếc bánh ngọt ngào và niềm vui!</p>
+
+    <!-- Câu chuyện của Mofu Mofu -->
+    <div class="row mb-5">
+        <div class="col-md-6">
+            <img src="/images/logo.png" alt="Mofu Mofu Bakery" class="img-fluid rounded">
+        </div>
+        <div class="col-md-6">
+            <h4>Câu chuyện của chúng tôi</h4>
+            <p>
+                Mofu Mofu được thành lập vào năm 2023 bởi hai người bạn thân yêu thích bánh ngọt và văn hóa Nhật Bản.
+                Lấy cảm hứng từ những chiếc bánh mềm mại, dễ thương (mofu mofu trong tiếng Nhật có nghĩa là "mềm mại, dễ thương"),
+                chúng tôi muốn mang đến cho khách hàng không chỉ những chiếc bánh ngon mà còn là những khoảnh khắc hạnh phúc.
+            </p>
+            <p>
+                Mỗi chiếc bánh tại Mofu Mofu đều được làm thủ công với nguyên liệu tươi ngon nhất, từ bánh mousse dâu tây ngọt ngào
+                đến bánh mochi mềm dẻo. Chúng tôi tin rằng bánh ngọt không chỉ là món ăn, mà còn là cách để kết nối mọi người.
+            </p>
+        </div>
+    </div>
+
+    <!-- Sứ mệnh và giá trị -->
+    <div class="row mb-5">
+        <div class="col-md-4 text-center">
+            <i class="fas fa-heart fa-3x mb-3 text-danger"></i>
+            <h5>Đam mê</h5>
+            <p>Chúng tôi đặt cả trái tim vào từng chiếc bánh, mang đến hương vị tuyệt vời nhất cho bạn.</p>
+        </div>
+        <div class="col-md-4 text-center">
+            <i class="fas fa-leaf fa-3x mb-3 text-success"></i>
+            <h5>Tươi ngon</h5>
+            <p>Nguyên liệu được chọn lọc kỹ càng, đảm bảo tươi mới và an toàn cho sức khỏe.</p>
+        </div>
+        <div class="col-md-4 text-center">
+            <i class="fas fa-smile fa-3x mb-3 text-warning"></i>
+            <h5>Niềm vui</h5>
+            <p>Mofu Mofu không chỉ bán bánh, chúng tôi mang đến nụ cười và hạnh phúc cho mọi khách hàng.</p>
+        </div>
+    </div>
+
+    <!-- Sản phẩm nổi bật -->
+    <div class="mb-5">
+        <h4 class="text-center mb-4">Sản phẩm nổi bật</h4>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card">
+                    <img src="/images/mousse-dau.jpg" class="card-img-top" alt="Strawberry Mousse">
+                    <div class="card-body">
+                        <h5 class="card-title">Bánh Mousse Dâu Tây</h5>
+                        <p class="card-text">Lớp mousse dâu tây mềm mịn, kết hợp với bánh sponge nhẹ nhàng.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <img src="/images/kem-matcha.jpg" class="card-img-top" alt="Matcha Mochi">
+                    <div class="card-body">
+                        <h5 class="card-title">Bánh Mochi Matcha</h5>
+                        <p class="card-text">Vị matcha thơm lừng, nhân đậu đỏ ngọt ngào, mềm dẻo khó cưỡng.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <img src="/images/cheesecake-xoai.jpg" class="card-img-top" alt="Tofu Cheesecake">
+                    <div class="card-body">
+                        <h5 class="card-title">Bánh Cheesecake Đậu Hũ</h5>
+                        <p class="card-text">Hương vị cheesecake nhẹ nhàng, ít ngọt, làm từ đậu hũ tươi.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .img-fluid {
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+    .card-img-top {
+        border-top-left-radius: 10px;
+        border-top-right-radius: 10px;
+        height: 200px;
+        object-fit: cover;
+    }
+
+    h4, h5 {
+        color: #ff6666;
+    }
+</style>

@@ -1,0 +1,23 @@
+﻿@{
+    ViewData["Title"] = "Xác nhận email";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h2 class="text-center">@ViewData["Title"]</h2>
+                </div>
+                <div class="card-body text-center">
+                    <div class="alert alert-success">
+                        <p>
+                            Cảm ơn bạn đã xác nhận email của mình. Bây giờ bạn có thể đăng nhập vào tài khoản của mình.
+                        </p>
+                    </div>
+                    <a asp-action="Login" class="btn btn-primary">Đăng nhập</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

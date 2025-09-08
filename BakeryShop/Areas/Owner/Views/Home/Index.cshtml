@@ -1,0 +1,56 @@
+﻿@* Areas/Owner/Views/Home/Index.cshtml *@
+@{
+    ViewData["Title"] = "Trang tổng quan - Mofu Mofu";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <h2 class="mb-4"><i class="fas fa-tachometer-alt me-2"></i>Trang tổng quan</h2>
+
+    <div class="row">
+        <div class="col-md-4 mb-4" style="width:100%">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-boxes me-2"></i>Quản lý sản phẩm</h5>
+                    <p class="card-text">Xem, thêm, sửa, xóa sản phẩm của cửa hàng.</p>
+                    <a asp-area="Owner" asp-controller="Product" asp-action="Index" class="btn btn-primary">
+                        <i class="fas fa-arrow-right me-2"></i>Đi đến
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4" style="width:100%">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-shopping-cart me-2"></i>Quản lý đơn hàng</h5>
+                    <p class="card-text">Xem và xử lý các đơn hàng của khách hàng.</p>
+                    <a asp-area="" asp-controller="Order" asp-action="AdminOrders" class="btn btn-primary">
+                        <i class="fas fa-arrow-right me-2"></i>Đi đến
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4" style="width:100%">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-ticket-alt me-2"></i>Quản lý voucher</h5>
+                    <p class="card-text">Xem, thêm, sửa, xóa các mã voucher khuyến mãi.</p>
+                    <a asp-area="" asp-controller="Voucher" asp-action="Index" class="btn btn-primary">
+                        <i class="fas fa-arrow-right me-2"></i>Đi đến
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4" style="width:100%">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-chart-line me-2"></i>Thống kê</h5>
+                    <p class="card-text">Xem báo cáo doanh thu và sản phẩm bán chạy.</p>
+                    <a asp-area="Owner" asp-controller="Report" asp-action="Index" class="btn btn-primary">
+                        <i class="fas fa-arrow-right me-2"></i>Đi đến
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,83 @@
+﻿@* Views/Home/Contact.cshtml *@
+@{
+    ViewData["Title"] = "Liên hệ - Mofu Mofu";
+}
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Liên hệ với Mofu Mofu</h2>
+    <p class="text-center mb-5">Chúng tôi rất vui được nghe từ bạn! Hãy liên hệ với chúng tôi qua thông tin bên dưới hoặc gửi tin nhắn trực tiếp.</p>
+
+    <div class="row">
+        <!-- Thông tin liên hệ -->
+        <div class="col-md-6 mb-4">
+            <div class="contact-info">
+                <h4>Thông tin liên hệ</h4>
+                <p><strong>Địa chỉ:</strong> 1 Trương Văn Bang, Phường 7, TP. Vũng Tàu, Việt Nam</p>
+                <p><strong>Email:</strong> hello@mofumofu.vn</p>
+                <p><strong>Điện thoại:</strong> +84 123 456 789</p>
+                <p><strong>Giờ mở cửa:</strong> 8:00 - 20:00, Thứ Hai - Chủ Nhật</p>
+                <div class="social-links mt-3">
+                    <h5>Theo dõi chúng tôi:</h5>
+                    <a href="https://facebook.com/mofumofu" target="_blank" class="btn btn-outline-primary btn-sm me-2">Facebook</a>
+                    <a href="https://instagram.com/mofumofu" target="_blank" class="btn btn-outline-danger btn-sm">Instagram</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form liên hệ -->
+        <div class="col-md-6">
+            <form asp-action="Contact" method="post">
+                <div class="mb-3">
+                    <label for="name" class="form-label">Họ và tên</label>
+                    <input type="text" class="form-control" id="name" name="name" required>
+                </div>
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" name="email" required>
+                </div>
+                <div class="mb-3">
+                    <label for="message" class="form-label">Tin nhắn</label>
+                    <textarea class="form-control" id="message" name="message" rows="5" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Gửi tin nhắn</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bản đồ (tùy chọn) -->
+    <div class="mt-5">
+        <h4 class="text-center mb-3">Tìm chúng tôi trên bản đồ</h4>
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.447!2d106.698!3d10.7769!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTDCsDI4JzM2LjAiTiAxMDbCsDI5JzUyLjgiRQ!5e0!3m2!1sen!2s!4v1634567890123!5m2!1sen!2s" width="100%" height="300" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+    </div>
+</div>
+
+<style>
+    .contact-info {
+        background-color: #fff5f5;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    .form-control {
+        border-radius: 8px;
+        border: 1px solid #ff9999;
+    }
+    .form-control:focus {
+        border-color: #ff6666;
+        box-shadow: 0 0 5px rgba(255, 102, 102, 0.3);
+    }
+    .btn-primary {
+        background-color: #ff6666;
+        border-color: #ff6666;
+    }
+    .btn-primary:hover {
+        background-color: #ff4d4d;
+        border-color: #ff4d4d;
+    }
+    .social-links a {
+        transition: all 0.3s ease;
+    }
+    .social-links a:hover {
+        opacity: 0.8;
+    }
+</style>

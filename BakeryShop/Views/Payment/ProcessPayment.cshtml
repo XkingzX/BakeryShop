@@ -1,0 +1,13 @@
+﻿
+@model BakeryShop.Models.Payment
+
+<form asp-action="ProcessPayment" method="post">
+    <div>
+        <label asp-for="Amount"></label>
+        <input asp-for="Amount" />
+    </div>
+    <div>
+        <label asp-for="PaymentMethod"></label>
+        <input asp-for="PaymentMethod" />
+    </div>
+</form>

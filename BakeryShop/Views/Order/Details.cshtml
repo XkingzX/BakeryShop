@@ -1,0 +1,112 @@
+﻿@model BakeryShop.Models.Order
+
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+}
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Chi tiết đơn hàng #@Model.Id</h2>
+
+    <!-- Thông báo -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success" role="alert">
+            @TempData["Success"]
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="card">
+        <div class="card-body">
+            <!-- Thông tin đơn hàng -->
+            <h5>Thông tin đơn hàng</h5>
+            <p><strong>Ngày đặt hàng:</strong> @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
+            <p><strong>Trạng thái:</strong> @Model.Status</p>
+            <p><strong>Tổng tiền:</strong> @Model.TotalAmount.ToString("N0") VNĐ</p>
+
+            <!-- Thông tin khách hàng -->
+            <h5>Thông tin khách hàng</h5>
+            @if (Model.User != null)
+            {
+                <p><strong>Tên khách hàng:</strong> @Model.User.FullName</p>
+                <p><strong>Email:</strong> @Model.User.Email</p>
+                <p><strong>Số điện thoại:</strong> @Model.User.PhoneNumber</p>
+                <p><strong>Địa chỉ:</strong> @Model.User.Address</p>
+            }
+            else
+            {
+                <p class="text-danger">Không tìm thấy thông tin khách hàng.</p>
+            }
+
+            <!-- Danh sách sản phẩm -->
+            <h5>Danh sách sản phẩm</h5>
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Số lượng</th>
+                        <th>Đơn giá</th>
+                        <th>Thành tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.OrderItems)
+                    {
+                        <tr>
+                            <td>@item.Product.Name</td>
+                            <td>@item.Quantity</td>
+                            <td>@item.Price.ToString("N0") VNĐ</td>
+                            <td>@((item.Quantity * item.Price).ToString("N0")) VNĐ</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <!-- Form cập nhật trạng thái (chỉ dành cho admin) -->
+            @if (User.IsInRole("Owner") || User.IsInRole("Admin"))
+            {
+                <h5>Cập nhật trạng thái</h5>
+                <form asp-action="UpdateStatus" method="post">
+                    <input type="hidden" name="orderId" value="@Model.Id" />
+                    <div class="form-group">
+                        <label for="status">Trạng thái</label>
+                        <select class="form-control" id="status" name="status">
+                            <option value="Pending" selected="@(Model.Status == "Pending")">Đang đóng gói</option>
+                            <option value="Confirmed" selected="@(Model.Status == "Confirmed")">Đã xác nhận đơn</option>
+                            <option value="Shipped" selected="@(Model.Status == "Shipped")">Đang trên đường giao</option>
+                            <option value="Delivered" selected="@(Model.Status == "Delivered")">Đã giao</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Cập nhật</button>
+                </form>
+            }
+            @if (User.IsInRole("Owner") || User.IsInRole("Admin"))
+            {
+                <a href="@Url.Action("AdminOrders", "Order")" class="btn btn-secondary mt-3">Quay lại</a>
+            }
+            else
+            {
+                <a href="@Url.Action("Index", "Order")" class="btn btn-secondary mt-3">Quay lại</a>
+            }
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    h5 {
+        margin-top: 20px;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 5px;
+    }
+</style>

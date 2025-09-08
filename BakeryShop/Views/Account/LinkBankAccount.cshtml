@@ -1,0 +1,61 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using BakeryShop.Models
+@inject UserManager<ApplicationUser> UserManager
+
+@model string
+@{
+    ViewData["Title"] = "Liên kết ngân hàng";
+    var currentBankAccount = User.Identity.IsAuthenticated ?
+        ((await UserManager.GetUserAsync(User))?.BankAccount ?? "") : "";
+}
+
+<link rel="stylesheet" href="~/css/auth-styles.css" />
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h2>@ViewData["Title"]</h2>
+        </div>
+        <div class="auth-body">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+            <form asp-action="LinkBankAccount" method="post">
+                <div asp-validation-summary="All" class="validation-summary-errors"></div>
+
+                @if (!string.IsNullOrEmpty(currentBankAccount))
+                {
+                    <div class="alert alert-info">
+                        Tài khoản ngân hàng hiện tại: <strong>@currentBankAccount</strong>
+                    </div>
+                }
+
+                <div class="auth-form-group">
+                    <label for="bankAccount" class="auth-label">Thông tin ngân hàng</label>
+                    <input type="text" name="bankAccount" class="auth-input"
+                           placeholder="Nhập thông tin ngân hàng (ví dụ: Vietcombank - 123456789)"
+                           value="@currentBankAccount" />
+                </div>
+
+                <div class="auth-form-group">
+                    <button type="submit" class="auth-btn">Liên kết</button>
+                </div>
+
+                <div class="auth-links">
+                    <p>
+                        <a asp-action="Profile">Quay lại hồ sơ</a>
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

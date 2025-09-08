@@ -1,0 +1,291 @@
+﻿@model BakeryShop.ViewModels.ProfileViewModel
+@{
+    ViewData["Title"] = "Hồ sơ cá nhân";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+<style>
+    .profile-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+        background-color: #f9f9f9;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .profile-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+        .profile-header h2 {
+            color: #333;
+        }
+
+    .profile-info {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .info-label {
+        font-weight: bold;
+        color: #555;
+        width: 150px;
+    }
+
+    .info-value {
+        flex-grow: 1;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .info-value input {
+            width: 100%;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+            .info-value input:disabled {
+                background-color: #f0f0f0;
+                border: none;
+            }
+
+    .email-verification {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .verified {
+        color: #28a745; /* Màu xanh lá cây */
+    }
+
+    .not-verified {
+        color: #dc3545; /* Màu đỏ */
+    }
+
+    .edit-icon {
+        cursor: pointer;
+        color: #e57373;
+    }
+
+        .edit-icon:hover {
+            color: #d15f5f;
+        }
+
+    .btn-bakery {
+        background-color: #e57373;
+        color: white;
+        border-color: #e57373;
+    }
+
+        .btn-bakery:hover {
+            background-color: #d15f5f;
+            border-color: #d15f5f;
+            color: white;
+        }
+
+    .btn-outline-bakery {
+        color: #e57373;
+        border-color: #e57373;
+    }
+
+        .btn-outline-bakery:hover {
+            background-color: #e57373;
+            color: white;
+        }
+
+    .missing-info {
+        color: #dc3545;
+        font-style: italic;
+    }
+
+    .verify-btn {
+        font-size: 0.8rem;
+        padding: 2px 8px;
+    }
+</style>
+
+<div class="profile-container">
+    <div class="profile-header">
+        <h2>@ViewData["Title"]</h2>
+    </div>
+
+    <form asp-action="Profile" method="post" id="profileForm">
+        <div asp-validation-summary="All" class="validation-summary-errors"></div>
+
+        <div class="profile-info">
+            <!-- Họ tên -->
+            <div class="info-item">
+                <span class="info-label">Họ tên:</span>
+                <div class="info-value">
+                    @if (Model.IsFullNameEmpty)
+                    {
+                        <input asp-for="FullName" id="fullNameInput" value="" disabled placeholder="Thiếu thông tin, vui lòng điền" class="missing-info" />
+                    }
+                    else
+                    {
+                        <input asp-for="FullName" id="fullNameInput" value="@Model.FullName" disabled />
+                    }
+                    <i class="fas fa-edit edit-icon" onclick="enableEdit('fullNameInput')"></i>
+                </div>
+            </div>
+
+            <!-- Email -->
+            <div class="info-item">
+                <span class="info-label">Email:</span>
+                <div class="info-value email-verification">
+                    <input asp-for="Email" id="emailInput" value="@Model.Email" disabled />
+                    @if (Model.IsEmailConfirmed)
+                    {
+                        <i class="fas fa-check-circle verified" title="Email đã được xác minh"></i>
+                    }
+                    else
+                    {
+                        <i class="fas fa-times-circle not-verified" title="Email chưa được xác minh"></i>
+                        <a asp-action="SendVerificationEmail" class="btn btn-sm btn-outline-bakery verify-btn">Xác minh</a>
+                    }
+                </div>
+            </div>
+
+            <!-- Số điện thoại -->
+            <div class="info-item">
+                <span class="info-label">Số điện thoại:</span>
+                <div class="info-value">
+                    @if (Model.IsPhoneNumberEmpty)
+                    {
+                        <input asp-for="PhoneNumber" id="phoneNumberInput" value="" disabled placeholder="Thiếu thông tin, vui lòng điền" class="missing-info" />
+                    }
+                    else
+                    {
+                        <input asp-for="PhoneNumber" id="phoneNumberInput" value="@Model.PhoneNumber" disabled />
+                    }
+                    <i class="fas fa-edit edit-icon" onclick="enableEdit('phoneNumberInput')"></i>
+                </div>
+            </div>
+            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+
+            <!-- Địa chỉ -->
+            <div class="info-item">
+                <span class="info-label">Địa chỉ:</span>
+                <div class="info-value">
+                    @if (Model.IsAddressEmpty)
+                    {
+                        <input asp-for="Address" id="addressInput" value="" disabled placeholder="Thiếu thông tin, vui lòng điền" class="missing-info" />
+                    }
+                    else
+                    {
+                        <input asp-for="Address" id="addressInput" value="@Model.Address" disabled />
+                    }
+                    <i class="fas fa-edit edit-icon" onclick="enableEdit('addressInput')"></i>
+                </div>
+            </div>
+
+            <!-- Ngân hàng liên kết -->
+            <div class="info-item">
+                <span class="info-label">Ngân hàng liên kết:</span>
+                <div class="info-value">
+                    @if (Model.IsBankAccountEmpty)
+                    {
+                        <input asp-for="BankAccount" id="bankAccountInput" value="" disabled placeholder="Thiếu thông tin, vui lòng điền" class="missing-info" />
+                    }
+                    else
+                    {
+                        <input asp-for="BankAccount" id="bankAccountInput" value="@Model.BankAccount" disabled />
+                    }
+                    <a asp-controller="Account" asp-action="LinkBankAccount" class="btn btn-sm btn-outline-bakery ms-2">
+                        <i class="fas fa-link"></i> Liên kết ngân hàng
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <button type="submit" class="btn btn-bakery">Lưu thay đổi</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function enableEdit(inputId) {
+        // Không cho phép chỉnh sửa trường BankAccount thông qua form này
+        if (inputId === 'bankAccountInput') {
+            return;
+        }
+
+        var input = document.getElementById(inputId);
+        input.disabled = false;
+        input.setAttribute('data-original-value', input.value); // Lưu giá trị ban đầu
+        input.classList.add('edited');
+        input.focus();
+
+        // Khi người dùng bỏ focus
+        input.onblur = function () {
+            if (!input.value.trim()) {
+                input.value = input.getAttribute('data-original-value');
+            }
+
+            // Nếu giá trị không thay đổi so với ban đầu, vô hiệu hóa lại
+            if (input.value === input.getAttribute('data-original-value')) {
+                input.disabled = true;
+                input.classList.remove('edited');
+            }
+        };
+    }
+
+    // Xử lý form trước khi gửi
+    document.getElementById('profileForm').onsubmit = function (e) {
+        var editedInputs = document.querySelectorAll('#profileForm input:not([disabled])');
+
+        // Nếu không có trường nào được chỉnh sửa
+        if (editedInputs.length === 0) {
+            e.preventDefault(); // Ngăn form submit
+            alert('Không có thông tin nào được thay đổi.');
+            return false;
+        }
+
+        // Kiểm tra các trường đã chỉnh sửa, không cho phép để trống
+        for (var i = 0; i < editedInputs.length; i++) {
+            var input = editedInputs[i];
+            if (!input.value.trim()) {
+                e.preventDefault();
+                alert('Vui lòng điền thông tin vào ô ' + input.id.replace('Input', '') + '.');
+                return false;
+            }
+        }
+
+        // Chỉ gửi các trường đã được chỉnh sửa
+        var inputs = document.querySelectorAll('#profileForm input');
+        inputs.forEach(function (input) {
+            if (input.disabled) {
+                input.removeAttribute('name'); // Không gửi các trường disabled
+            }
+        });
+
+        return true;
+    };
+</script>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

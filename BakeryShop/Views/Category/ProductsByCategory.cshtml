@@ -1,0 +1,135 @@
+﻿@model List<BakeryShop.Models.Product>
+
+@{
+    ViewData["Title"] = ViewBag.CategoryName;
+}
+
+<h2>@ViewBag.CategoryName</h2>
+<div style="grid-template-columns: repeat(5, 1fr)" class="product-grid">
+    @foreach (var product in Model)
+    {
+        <div class="product-item">
+            <a href="/Product/Details/@product.Id" class="product-link">
+                <img src="@product.ImageUrl" alt="@product.Name" class="product-image">
+                <div class="product-title fixed-height">@product.Name</div>
+                <p>@product.Price.ToString("N0") VND</p>
+                <div class="rating">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        if (i <= product.AverageRating)
+                        {
+                            <i class="fas fa-star"></i> <!-- Sao đầy -->
+                        }
+                        else if (i - product.AverageRating < 1)
+                        {
+                            <i class="fas fa-star-half-alt"></i> <!-- Sao nửa -->
+                        }
+                        else
+                        {
+                            <i class="far fa-star"></i> <!-- Sao rỗng -->
+                        }
+                    }
+                    <span>(@product.RatingCount lượt)</span>
+                </div>
+            </a>
+            <form class="add-to-cart-form">
+                <input type="hidden" name="productId" value="@product.Id" />
+                <input type="hidden" name="productName" value="@product.Name" />
+                <input type="hidden" name="quantity" value="1" />
+                <input type="hidden" name="imageUrl" value="@product.ImageUrl" />
+                <input type="hidden" name="price" value="@product.Price" />
+                <button type="submit" class="add-to-cart">Thêm vào giỏ hàng</button>
+            </form>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            toastr.options = {
+                "positionClass": "toast-top-right",
+                "timeOut": "3000",
+                "closeButton": true
+            };
+
+            $(".add-to-cart-form").on("submit", function (e) {
+                e.preventDefault();
+
+                var formData = $(this).serialize();
+
+                $.ajax({
+                    url: '@Url.Action("AddToCart", "Cart")',
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                            toastr.success(response.message);
+                        } else {
+                            toastr.error(response.message);
+                        }
+                    },
+                    error: function () {
+                        toastr.error("Đã xảy ra lỗi khi thêm sản phẩm vào giỏ hàng.");
+                    }
+                });
+            });
+        });
+    </script>
+}
+
+<style>
+    .product-item {
+        text-align: center;
+        height: 450px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .product-link {
+        display: block;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .product-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+    }
+
+    .fixed-height {
+        height: 50px;
+        overflow: hidden;
+    }
+
+    .add-to-cart {
+        display: inline-block;
+        margin-top: 10px;
+        padding: 10px 20px;
+        background-color: orange;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+    }
+
+        .add-to-cart:hover {
+            background-color: darkorange;
+        }
+
+    .rating {
+        margin: 5px 0;
+        color: #f39c12; /* Màu vàng cho sao */
+    }
+
+        .rating i {
+            font-size: 16px;
+        }
+
+        .rating span {
+            font-size: 14px;
+            color: #555;
+            margin-left: 5px;
+        }
+</style>

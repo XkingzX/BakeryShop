@@ -1,0 +1,152 @@
+﻿@model BakeryShop.ViewModels.StaffViewModel
+
+@{
+    ViewData["Title"] = "Thêm nhân viên mới";
+}
+
+<style>
+    .staff-form-container {
+        max-width: 800px;
+        margin: 20px auto;
+        padding: 20px;
+        background-color: #f9f9f9;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .staff-form-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .btn-bakery {
+        background-color: #e57373;
+        color: white;
+        border: none;
+    }
+
+        .btn-bakery:hover {
+            background-color: #c75b5b;
+            color: white;
+        }
+
+    .required-field::after {
+        content: " *";
+        color: red;
+    }
+</style>
+
+<div class="staff-form-container">
+    <div class="staff-form-header">
+        <h2>@ViewData["Title"]</h2>
+    </div>
+
+    <form asp-action="AddStaff" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        @if (ViewData.ModelState.Any(x => x.Value.Errors.Count > 0))
+        {
+            <div class="alert alert-danger">
+                <ul>
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <li>@error.ErrorMessage</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label asp-for="FullName" class="required-field">Họ và tên</label>
+                    <input asp-for="FullName" class="form-control" required />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Email" class="required-field">Email</label>
+                    <input asp-for="Email" class="form-control" type="email" required />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="required-field">Mật khẩu</label>
+                    <div class="input-group">
+                        <input type="password" id="password" name="password" class="form-control" required minlength="6" />
+                        <button type="button" class="btn btn-outline-secondary" onclick="togglePassword('password', 'passwordIcon')">
+                            <i id="passwordIcon" class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <small class="text-muted">Mật khẩu tối thiểu 6 ký tự</small>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label asp-for="PhoneNumber">Số điện thoại</label>
+                    <input asp-for="PhoneNumber" class="form-control" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Address">Địa chỉ</label>
+                    <input asp-for="Address" class="form-control" />
+                    <span asp-validation-for="Address" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="CreatedDate" class="required-field">Ngày vào làm</label>
+                    <input asp-for="CreatedDate" class="form-control" type="date" required />
+                    <span asp-validation-for="CreatedDate" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Role" class="required-field">Vai trò</label>
+                    <input asp-for="Role" class="form-control" readonly="readonly" value="Seller" />
+                    <span asp-validation-for="Role" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <input type="hidden" asp-for="Role" value="Seller" />
+        </div>
+
+        <div class="form-group d-flex justify-content-between">
+            <a asp-action="Staff" class="btn btn-secondary">Quay lại</a>
+            <button type="submit" class="btn btn-bakery">Thêm nhân viên</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        function togglePassword(id, iconId) {
+            const passwordInput = document.getElementById(id);
+            const icon = document.getElementById(iconId);
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                passwordInput.type = "password";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
+        }
+
+        const logMessages = @Html.Raw(Json.Serialize(Model.LogMessages));
+        logMessages.forEach(function(message) {
+            console.log(message);
+        });
+    </script>
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,155 @@
+﻿@model IEnumerable<BakeryShop.ViewModels.OrderViewModel>
+
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+}
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Đơn hàng của tôi</h2>
+
+    <!-- Thông báo -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success" role="alert">
+            @TempData["Success"]
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @TempData["Error"]
+        </div>
+    }
+
+    <!-- Bộ lọc và sắp xếp -->
+    <div class="filter-sort mb-4">
+        <form asp-action="Index" method="get" class="row g-3">
+            <!-- Lọc theo trạng thái -->
+            <div class="col-md-4">
+                <label for="status" class="form-label">Lọc theo trạng thái</label>
+                <select id="status" name="status" class="form-select" onchange="this.form.submit()">
+                    <option value="All" selected="@(ViewBag.Status == "All" ? "selected" : null)">Tất cả</option>
+                    <option value="Pending" selected="@(ViewBag.Status == "Pending" ? "selected" : null)">Đang đóng gói</option>
+                    <option value="Confirmed" selected="@(ViewBag.Status == "Confirmed" ? "selected" : null)">Đã xác nhận đơn</option>
+                    <option value="Shipped" selected="@(ViewBag.Status == "Shipped" ? "selected" : null)">Đang trên đường giao</option>
+                    <option value="Delivered" selected="@(ViewBag.Status == "Delivered" ? "selected" : null)">Đã giao</option>
+                </select>
+            </div>
+
+            <!-- Sắp xếp -->
+            <div class="col-md-4">
+                <label for="sortBy" class="form-label">Sắp xếp theo</label>
+                <select id="sortBy" name="sortBy" class="form-select" onchange="this.form.submit()">
+                    <option value="OrderDate" selected="@(ViewBag.SortBy == "OrderDate" ? "selected" : null)">Ngày đặt hàng</option>
+                    <option value="TotalAmount" selected="@(ViewBag.SortBy == "TotalAmount" ? "selected" : null)">Tổng tiền</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label for="sortOrder" class="form-label">Thứ tự</label>
+                <select id="sortOrder" name="sortOrder" class="form-select" onchange="this.form.submit()">
+                    <option value="desc" selected="@(ViewBag.SortOrder == "desc" ? "selected" : null)">Giảm dần</option>
+                    <option value="asc" selected="@(ViewBag.SortOrder == "asc" ? "selected" : null)">Tăng dần</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <p class="text-muted text-center">Bạn chưa có đơn hàng nào.</p>
+    }
+    else
+    {
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Mã đơn hàng</th>
+                    <th>Ngày đặt</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var orderViewModel in Model)
+                {
+                    var order = orderViewModel.Order;
+                    <tr>
+                        <td>#@order.Id</td>
+                        <td>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@order.TotalAmount.ToString("N0") VNĐ</td>
+                        <td>@order.Status</td>
+                        <td>
+                            <a href="@Url.Action("Details", "Order", new { id = order.Id })" class="btn btn-info btn-sm">Xem chi tiết</a>
+                            @if (order.Status == "Pending" || order.Status == "Confirmed")
+                            {
+                                <form asp-action="CancelOrder" asp-controller="Order" method="post" style="display:inline;" onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này không?');">
+                                    <input type="hidden" name="orderId" value="@order.Id" />
+                                    <button type="submit" class="btn btn-danger btn-sm">Hủy đơn hàng</button>
+                                </form>
+                            }
+
+                            <!-- Hiển thị nút đánh giá hoặc thông báo -->
+                            @if (order.Status == "Delivered")
+                            {
+                                if (orderViewModel.OrderItemsWithRatingStatus != null && orderViewModel.OrderItemsWithRatingStatus.Any())
+                                {
+                                    foreach (var itemWithRating in orderViewModel.OrderItemsWithRatingStatus)
+                                    {
+                                        var item = itemWithRating.OrderItem;
+                                        <div class="mt-2">
+                                            @if (itemWithRating.HasRated)
+                                            {
+                                                <span class="text-success">Đã đánh giá (@item.Product.Name)</span>
+                                            }
+                                            else
+                                            {
+                                                <a href="@Url.Action("Details", "Product", new { id = item.ProductId })" class="btn btn-primary btn-sm">
+                                                    Đánh giá (@item.Product.Name)
+                                                </a>
+                                            }
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Không có sản phẩm để đánh giá.</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted">Chưa thể đánh giá</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+<style>
+    .table th, .table td {
+        vertical-align: middle;
+    }
+
+    .btn-primary {
+        margin: 2px 0;
+    }
+
+    .filter-sort {
+        background-color: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .form-select {
+        border-radius: 5px;
+    }
+
+    .text-success {
+        font-weight: 500;
+    }
+</style>

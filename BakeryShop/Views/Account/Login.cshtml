@@ -1,0 +1,55 @@
+﻿@using BakeryShop.Models.ViewModel
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+<link rel="stylesheet" href="~/css/auth-styles.css" />
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h2>@ViewData["Title"]</h2>
+        </div>
+        <div class="auth-body">
+            <form asp-action="Login" method="post">
+                <div asp-validation-summary="All" class="validation-summary-errors"></div>
+
+                <div class="auth-form-group">
+                    <label asp-for="Email" class="auth-label">Email</label>
+                    <input asp-for="Email" class="auth-input" placeholder="Nhập email của bạn" />
+                    <span asp-validation-for="Email" class="field-validation-error"></span>
+                </div>
+
+                <div class="auth-form-group">
+                    <label asp-for="Password" class="auth-label">Mật khẩu</label>
+                    <input asp-for="Password" class="auth-input" placeholder="Nhập mật khẩu" />
+                    <span asp-validation-for="Password" class="field-validation-error"></span>
+                </div>
+
+                <div class="auth-form-group">
+                    <label class="auth-check">
+                        <input asp-for="RememberMe" /> Ghi nhớ đăng nhập
+                    </label>
+                </div>
+
+                <div class="auth-form-group">
+                    <button type="submit" class="auth-btn">Đăng nhập</button>
+                </div>
+
+                <div class="auth-links">
+                    <p>
+                        <a asp-action="ForgotPassword">Quên mật khẩu?</a>
+                    </p>
+                    <p>
+                        Chưa có tài khoản? <a asp-action="Register">Đăng ký ngay</a>
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

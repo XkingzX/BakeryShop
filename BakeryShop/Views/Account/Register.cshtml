@@ -1,0 +1,56 @@
+﻿@model BakeryShop.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Đăng ký";
+}
+<link rel="stylesheet" href="~/css/auth-styles.css" />
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h2>@ViewData["Title"]</h2>
+        </div>
+        <div class="auth-body">
+            <form asp-action="Register" method="post">
+                <div asp-validation-summary="All" class="validation-summary-errors"></div>
+
+                <!-- Nhập email -->
+                <div class="auth-form-group">
+                    <label asp-for="Email" class="auth-label">Email</label>
+                    <input asp-for="Email" class="auth-input" placeholder="Nhập email của bạn" />
+                    <span asp-validation-for="Email" class="field-validation-error"></span>
+                </div>
+
+                <!-- Nhập mật khẩu -->
+                <div class="auth-form-group">
+                    <label asp-for="Password" class="auth-label">Mật khẩu</label>
+                    <input asp-for="Password" class="auth-input" placeholder="Tạo mật khẩu mới" />
+                    <span asp-validation-for="Password" class="field-validation-error"></span>
+                </div>
+
+                <!-- Xác nhận mật khẩu -->
+                <div class="auth-form-group">
+                    <label asp-for="ConfirmPassword" class="auth-label">Xác nhận mật khẩu</label>
+                    <input asp-for="ConfirmPassword" class="auth-input" placeholder="Nhập lại mật khẩu" />
+                    <span asp-validation-for="ConfirmPassword" class="field-validation-error"></span>
+                </div>
+
+                <!-- Nút đăng ký -->
+                <div class="auth-form-group">
+                    <button type="submit" class="auth-btn">Đăng ký</button>
+                </div>
+
+                <!-- Link quay lại đăng nhập -->
+                <div class="auth-links">
+                    <p>
+                        Đã có tài khoản? <a asp-action="Login">Đăng nhập</a>
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
